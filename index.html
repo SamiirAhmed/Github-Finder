@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Github Finder</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-4 sm:p-8 flex flex-col items-center">
+    <div class="container mx-auto bg-white rounded-xl shadow-lg p-6 sm:p-8 mt-8">
+        <div class="text-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-800">Raadi Isticmaale GitHub</h1>
+            <p class="text-gray-500 mt-2">Geli magaca isticmaale si aad u hesho macluumaadkiisa</p>
+        </div>
+
+        <div class="mb-6 flex space-x-2">
+            <input type="text" id="searchInput" placeholder="Geli magaca isticmaalaha GitHub..." class="flex-1 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+            <button id="searchButton" class="bg-blue-600 text-white p-3 rounded-lg shadow-md hover:bg-blue-700 transition-colors">
+                Raadi
+            </button>
+        </div>
+
+        <div id="loading" class="text-center text-gray-500 hidden">
+            <p>Raadinayaan...</p>
+        </div>
+        
+        <div id="userProfile" class="hidden">
+            <!-- Macluumaadka isticmaalaha ayaa halkan ka soo muuqanaya -->
+        </div>
+
+        <div id="errorMessage" class="hidden text-red-500 text-center mt-4">
+            <p>Ma jiro isticmaale la helay. Fadlan hubi magacaaga.</p>
+        </div>
+
+    </div>
+
+    <footer class="mt-8 text-center text-gray-600">
+        <p>&copy; 2025 Samiir Wehliye. Xuquuqda daabacaada waa la xafiday.</p>
+    </footer>
+
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const searchButton = document.getElementById('searchButton');
+        const userProfile = document.getElementById('userProfile');
+        const loading = document.getElementById('loading');
+        const errorMessage = document.getElementById('errorMessage');
+
+        searchButton.addEventListener('click', searchUser);
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                searchUser();
+            }
+        });
+
+        async function searchUser() {
+            const username = searchInput.value.trim();
+            if (username === '') {
+                return;
+            }
+
+            // Muuji 'Loading' oo qari 'Error' iyo 'User Profile'
+            loading.classList.remove('hidden');
+            userProfile.classList.add('hidden');
+            errorMessage.classList.add('hidden');
+
+            try {
+                const response = await fetch(`https://api.github.com/users/${username}`);
+                if (!response.ok) {
+                    throw new Error('User not found');
+                }
+                const data = await response.json();
+                displayUser(data);
+            } catch (error) {
+                errorMessage.classList.remove('hidden');
+                userProfile.classList.add('hidden');
+            } finally {
+                loading.classList.add('hidden');
+            }
+        }
+
+        function displayUser(user) {
+            userProfile.innerHTML = `
+                <div class="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-6">
+                    <img src="${user.avatar_url}" alt="Avatar" class="w-24 h-24 rounded-full shadow-md">
+                    <div class="text-center sm:text-left">
+                        <h2 class="text-2xl font-semibold text-gray-800">${user.name || user.login}</h2>
+                        <a href="${user.html_url}" target="_blank" class="text-blue-500 hover:underline">@${user.login}</a>
+                        <p class="text-gray-600 mt-2">${user.bio || 'Ma jiro macluumaad muhiim ah'}</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 text-center mt-6">
+                    <div class="bg-gray-100 p-4 rounded-lg">
+                        <p class="font-bold text-gray-700">${user.followers}</p>
+                        <p class="text-gray-500">Raacayaal</p>
+                    </div>
+                    <div class="bg-gray-100 p-4 rounded-lg">
+                        <p class="font-bold text-gray-700">${user.following}</p>
+                        <p class="text-gray-500">Raacaya</p>
+                    </div>
+                    <div class="bg-gray-100 p-4 rounded-lg">
+                        <p class="font-bold text-gray-700">${user.public_repos}</p>
+                        <p class="text-gray-500">Repo-yo</p>
+                    </div>
+                </div>
+            `;
+            userProfile.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
